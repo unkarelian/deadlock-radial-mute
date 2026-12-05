@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RM:ready</title>
+</head>
+<body>
+  <script>
+    // =========================================================================
+    // Deadlock Radial Mute — GitHub Pages Bridge (Phase 2 Starter)
+    //
+    // Protocol:
+    //   Panorama -> Bridge : SetURL(bridgeUrl + "#" + encodeURIComponent(JSON.stringify(msg)))
+    //   Bridge -> Panorama : document.title = "RM:" + JSON.stringify(reply)
+    // =========================================================================
+    (function () {
+      const MUTELIST_URL = "./mutelist.json";
+      const CACHE_KEY = "rm_mutelist_cache_v1";
+      const REPORT_ENDPOINT = ""; // Set to your Cloudflare Worker URL in Phase 2
+
+      let mutelist = { entries: {} };
+
+      function reply(obj) {
+        // Append nonce so identical consecutive titles still fire HTMLTitle
+        obj._t = Date.now();
+        document.title = "RM:" + JSON.stringify(obj);
+      }
+
+      async function refreshList() {
+        try {
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) mutelist = JSON.parse(cached);
+        } catch (_) {}
+
+        try {
+          const res = await fetch(MUTELIST_URL + "?ts=" + Math.floor(Date.now() / 60000));
+          if (res.ok) {
+            mutelist = await res.json();
+            localStorage.setItem(CACHE_KEY, JSON.stringify(mutelist));
+          }
+        } catch (_) {}
+      }
+
+      async function handleMessage(msg) {
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.action === "check" && Array.isArray(msg.accountIds)) {
+          const flagged = {};
+          const entries = (mutelist && mutelist.entries) || {};
+          for (const id of msg.accountIds) {
+            if (entries[id]) flagged[id] = entries[id];
+          }
+          reply({ type: "check_result", flagged });
+        } else if (msg.action === "report") {
+          if (!REPORT_ENDPOINT) {
+            reply({ type: "report_ack", tag: msg.tag, localOnly: true });
+            return;
+          }
+          const token = localStorage.getItem("rm_steam_reporter_token") || "";
+          try {
+            const res = await fetch(REPORT_ENDPOINT, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: "Bearer " + token } : {}),
+              },
+              body: JSON.stringify({
+                accountId: msg.accountId,
+                tag: msg.tag,
+                ts: msg.ts,
+              }),
+            });
+            reply({ type: "report_ack", ok: res.ok, tag: msg.tag });
+          } catch (_) {
+            reply({ type: "report_ack", ok: false, tag: msg.tag });
+          }
+        }
+      }
+
+      function onHash() {
+        const raw = location.hash ? location.hash.slice(1) : "";
+        if (!raw) return;
+        try {
+          handleMessage(JSON.parse(decodeURIComponent(raw)));
+        } catch (_) {}
+      }
+
+      window.addEventListener("hashchange", onHash);
+      refreshList().then(onHash);
+    })();
+  </script>
+</body>
+</html>

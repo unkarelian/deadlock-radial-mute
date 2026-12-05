@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RMS:boot</title>
+</head>
+<body>
+  <script>
+    // =========================================================================
+    // Deadlock Radial Mute — 100% Local-Only Persistence Page (No Database)
+    //
+    // Runs inside Deadlock's hidden CitadelHTMLPanel purely to give Panorama
+    // access to Chromium's on-disk localStorage. Zero data ever leaves your PC.
+    // =========================================================================
+    (function () {
+      const STORAGE_KEY = "rm_automute_store_v1";
+      const READ_CHUNK_SIZE = 1000;
+      let writeBuffers = Object.create(null);
+
+      function emit(msg) {
+        // Append nonce so repeated identical payloads always fire HTMLTitle
+        document.title = "RMS:" + msg + "|" + Date.now() + Math.random().toString(36).slice(2, 6);
+      }
+
+      function safeGet() {
+        try {
+          return window.localStorage.getItem(STORAGE_KEY) || "";
+        } catch (e) {
+          emit("err:no_localstorage");
+          return null;
+        }
+      }
+
+      function safeSet(val) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, val);
+          return true;
+        } catch (e) {
+          emit("err:write_failed");
+          return false;
+        }
+      }
+
+      function handleHash() {
+        const raw = location.hash ? location.hash.slice(1) : "";
+        if (!raw) return;
+
+        // Protocol:
+        //   #ping:<seq>
+        //   #get:<seq>:<chunkIdx>
+        //   #put:<seq>:<chunkIdx>:<totalChunks>:<uriEncodedChunk>
+        const parts = raw.split(":");
+        const op = parts[0];
+
+        if (op === "ping") {
+          const val = safeGet();
+          if (val !== null) emit("ready:" + (val.length > 0 ? Math.ceil(val.length / READ_CHUNK_SIZE) : 0));
+          return;
+        }
+
+        if (op === "get") {
+          const seq = parts[1] || "0";
+          const idx = parseInt(parts[2] || "0", 10) || 0;
+          const val = safeGet();
+          if (val === null) return;
+          if (!val) {
+            emit("chunk:" + seq + ":0:0:");
+            return;
+          }
+          const total = Math.ceil(val.length / READ_CHUNK_SIZE);
+          const slice = val.slice(idx * READ_CHUNK_SIZE, (idx + 1) * READ_CHUNK_SIZE);
+          emit("chunk:" + seq + ":" + idx + ":" + total + ":" + encodeURIComponent(slice));
+          return;
+        }
+
+        if (op === "put") {
+          const seq = parts[1] || "0";
+          const idx = parseInt(parts[2] || "0", 10) || 0;
+          const total = parseInt(parts[3] || "1", 10) || 1;
+          const encoded = parts.slice(4).join(":");
+          let chunk = "";
+          try { chunk = decodeURIComponent(encoded); } catch (_) { emit("err:bad_chunk"); return; }
+
+          if (!writeBuffers[seq]) writeBuffers[seq] = new Array(total);
+          writeBuffers[seq][idx] = chunk;
+
+          let complete = true;
+          for (let i = 0; i < total; i++) {
+            if (typeof writeBuffers[seq][i] !== "string") { complete = false; break; }
+          }
+          if (complete) {
+            const full = writeBuffers[seq].join("");
+            delete writeBuffers[seq];
+            if (safeSet(full)) emit("saved:" + seq);
+          } else {
+            emit("ack:" + seq + ":" + idx);
+          }
+        }
+      }
+
+      window.addEventListener("hashchange", handleHash);
+      // Announce readiness immediately on initial page load
+      const existing = safeGet();
+      if (existing !== null) {
+        emit("ready:" + (existing.length > 0 ? Math.ceil(existing.length / READ_CHUNK_SIZE) : 0));
+      }
+    })();
+  </script>
+</body>
+</html>

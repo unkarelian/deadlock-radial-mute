@@ -1,0 +1,538 @@
+/* Deadlock Radial Mute Wheel - Lightweight Zero-Lag Panorama Stylesheet */
+
+#RM_OverlayRoot {
+    width: 100%;
+    height: 100%;
+    z-index: 1500;
+}
+
+/* Main centered radial canvas (non-blocking outside cards) */
+#RM_WheelContainer {
+    width: 580px;
+    height: 580px;
+    align: center center;
+    margin-top: 66px;
+    visibility: collapse;
+    opacity: 0.0;
+    pre-transform-scale2d: 0.94;
+    transition-property: opacity, pre-transform-scale2d;
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+}
+
+#RM_WheelContainer.RM_Visible {
+    visibility: visible;
+    opacity: 1.0;
+    pre-transform-scale2d: 1.0;
+}
+
+/* Subtle backdrop rings (purely visual, zero blur/shadow overhead) */
+#RM_RingVisual {
+    width: 420px;
+    height: 420px;
+    align: center center;
+    border-radius: 210px;
+    border: 2px solid #E4D5BF22;
+    background-color: #100E0C50;
+}
+
+#RM_InnerRingVisual {
+    width: 168px;
+    height: 168px;
+    align: center center;
+    border-radius: 84px;
+    border: 1px solid #E6B35C38;
+    background-color: #141210C0;
+}
+
+/* Center Hub */
+#RM_CenterHub {
+    width: 158px;
+    height: 158px;
+    align: center center;
+    border-radius: 79px;
+    flow-children: down;
+    padding: 15px 10px 10px 10px;
+    background-color: #141210EB;
+    border: 2px solid #E6B35C66;
+}
+
+#RM_HubTitle {
+    horizontal-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #E6B35C;
+    margin-bottom: 4px;
+}
+
+#RM_HubStatus {
+    horizontal-align: center;
+    text-align: center;
+    font-size: 12px;
+    color: #E4D5BFCC;
+    max-width: 134px;
+    max-height: 30px;
+    text-overflow: ellipsis;
+    margin-bottom: 8px;
+}
+
+.RM_HubActionBtn {
+    horizontal-align: center;
+    width: 120px;
+    height: 26px;
+    margin-bottom: 4px;
+    border-radius: 13px;
+    background-color: #26221DE8;
+    border: 1px solid #E4D5BF33;
+    transition-property: background-color, border, pre-transform-scale2d;
+    transition-duration: 0.07s;
+}
+
+.RM_HubActionBtn:hover {
+    background-color: #3A332AF5;
+    border: 1px solid #E6B35CCC;
+    pre-transform-scale2d: 1.04;
+}
+
+.RM_HubActionBtn:active {
+    pre-transform-scale2d: 0.97;
+}
+
+.RM_HubActionBtn.RM_HasSpeaker {
+    border: 1px solid #52E09BCC;
+    background-color: #1A3327EE;
+}
+
+.RM_HubActionBtn.RM_AllMutedActive {
+    border: 1px solid #E05252CC;
+    background-color: #3B1A1AEE;
+}
+
+.RM_HubBtnLabel {
+    align: center center;
+    font-size: 11px;
+    font-weight: semi-bold;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #F2E8D8;
+}
+
+/* Teammate Radial Node Cards (zero box-shadow for 0 FPS overhead) */
+.RM_SlotNode {
+    width: 176px;
+    height: 66px;
+    border-radius: 12px;
+    background-color: #181512EB;
+    border: 2px solid #E4D5BF38;
+    flow-children: right;
+    padding: 7px 10px 7px 8px;
+    transition-property: background-color, border, pre-transform-scale2d;
+    transition-duration: 0.07s;
+}
+
+.RM_SlotNode:hover,
+.RM_SlotNode.RM_Hovered {
+    background-color: #2B241DF8;
+    border: 2px solid #E6B35CFF;
+    pre-transform-scale2d: 1.05;
+}
+
+.RM_SlotNode:active {
+    pre-transform-scale2d: 0.98;
+}
+
+.RM_SlotNode.RM_Speaking {
+    border: 2px solid #52E09BFF;
+    background-color: #162920F2;
+}
+
+.RM_SlotNode.RM_Muted {
+    background-color: #251414EC;
+    border: 2px solid #E05252CC;
+}
+
+.RM_SlotNode.RM_Muted:hover,
+.RM_SlotNode.RM_Muted.RM_Hovered {
+    background-color: #361A1AF8;
+    border: 2px solid #FF7070FF;
+}
+
+.RM_SlotNode.RM_Saved:not(.RM_Muted) {
+    border: 2px solid #F09336DD;
+}
+
+.RM_SlotNode.RM_Disabled {
+    opacity: 0.55;
+}
+
+/* Circular Hero Character Icon Container */
+.RM_PortraitWrap {
+    width: 46px;
+    height: 46px;
+    vertical-align: middle;
+    border-radius: 23px;
+    background-color: #24201CFF;
+    border: 2px solid #E4D5BF44;
+    margin-right: 9px;
+    overflow: clip;
+}
+
+.RM_SlotNode.RM_Speaking .RM_PortraitWrap {
+    border: 2px solid #52E09BFF;
+    background-color: #173D2BFF;
+}
+
+.RM_SlotNode.RM_Muted .RM_PortraitWrap {
+    border: 2px solid #E05252FF;
+    background-color: #3B1717FF;
+}
+
+.RM_HeroPortrait {
+    width: 42px;
+    height: 42px;
+    align: center center;
+    border-radius: 21px;
+    saturation: 1.0;
+    brightness: 1.0;
+}
+
+.RM_SlotNode.RM_Muted .RM_HeroPortrait {
+    saturation: 0.15;
+    brightness: 0.55;
+}
+
+.RM_PortraitFallback {
+    align: center center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #E4D5BF;
+    visibility: collapse;
+}
+
+.RM_PortraitWrap.RM_NoIcon .RM_HeroPortrait {
+    visibility: collapse;
+}
+
+.RM_PortraitWrap.RM_NoIcon .RM_PortraitFallback {
+    visibility: visible;
+}
+
+.RM_MutedOverlay {
+    align: center center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #FF6B6BFF;
+    text-shadow: 0px 0px 4px 2.0 #000000EE;
+    visibility: collapse;
+}
+
+.RM_SlotNode.RM_Muted .RM_MutedOverlay {
+    visibility: visible;
+}
+
+.RM_SlotTextCol {
+    width: fill-parent-flow(1.0);
+    vertical-align: middle;
+    flow-children: down;
+}
+
+.RM_SlotHero {
+    font-size: 13px;
+    font-weight: bold;
+    color: #F2E8D8;
+    max-height: 18px;
+    text-overflow: ellipsis;
+}
+
+.RM_SlotName {
+    font-size: 11px;
+    color: #B8AD9ECC;
+    max-height: 16px;
+    text-overflow: ellipsis;
+}
+
+.RM_SlotState {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #9A9082;
+    margin-top: 2px;
+}
+
+.RM_SlotNode.RM_Speaking .RM_SlotState {
+    color: #52E09B;
+}
+
+.RM_SlotNode.RM_Muted .RM_SlotState {
+    color: #F06E6E;
+}
+
+.RM_SlotNode.RM_Saved .RM_SlotState {
+    color: #F0A352;
+}
+
+/* Bottom Footer Controls */
+#RM_FooterBar {
+    align: center bottom;
+    margin-bottom: 6px;
+    flow-children: right;
+    background-color: #141210EB;
+    border: 1px solid #E4D5BF2C;
+    border-radius: 14px;
+    padding: 4px 10px;
+}
+
+#RM_FooterHint {
+    font-size: 11px;
+    color: #C7BCA9CC;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+.RM_FooterBtn {
+    padding: 2px 8px;
+    margin-left: 5px;
+    border-radius: 10px;
+    background-color: #2A2520FF;
+    border: 1px solid #E6B35C66;
+}
+
+.RM_FooterBtn:hover {
+    background-color: #3D352CFF;
+    border: 1px solid #E6B35CFF;
+}
+
+.RM_FooterBtn.RM_ActiveBtn {
+    background-color: #3D2E1AFF;
+    border: 1px solid #FFCE6AFF;
+}
+
+.RM_FooterBtnLabel {
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #E6B35C;
+}
+
+/* Automute List Manager Drawer (Export / Import / Edit) */
+#RM_ListPanel {
+    width: 340px;
+    max-height: 460px;
+    align: right center;
+    margin-right: 48px;
+    margin-top: 66px;
+    flow-children: down;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: #141210F2;
+    border: 2px solid #E6B35C88;
+    visibility: collapse;
+}
+
+#RM_ListPanel.RM_ListOpen {
+    visibility: visible;
+}
+
+#RM_ListHeader {
+    width: 100%;
+    flow-children: right;
+    margin-bottom: 8px;
+}
+
+#RM_ListTitle {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #E6B35C;
+    vertical-align: middle;
+    width: fill-parent-flow(1.0);
+}
+
+#RM_ListCloseBtn {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: #2B2520FF;
+    border: 1px solid #E4D5BF44;
+}
+
+#RM_ListCloseBtn:hover {
+    background-color: #4A2424FF;
+    border: 1px solid #E05252FF;
+}
+
+#RM_ListTogglesRow {
+    width: 100%;
+    flow-children: right;
+    margin-bottom: 8px;
+}
+
+.RM_SmallToggleBtn {
+    width: fill-parent-flow(1.0);
+    height: 24px;
+    margin-right: 6px;
+    border-radius: 8px;
+    background-color: #26221DFF;
+    border: 1px solid #E4D5BF33;
+}
+
+.RM_SmallToggleBtn.RM_LastInRow {
+    margin-right: 0px;
+}
+
+.RM_SmallToggleBtn.RM_On {
+    background-color: #1C3528FF;
+    border: 1px solid #52E09BAA;
+}
+
+.RM_SmallToggleBtn:hover {
+    border: 1px solid #E6B35CFF;
+}
+
+.RM_SmallBtnLabel {
+    align: center center;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #F2E8D8;
+}
+
+#RM_ListScroll {
+    width: 100%;
+    height: 170px;
+    flow-children: down;
+    overflow: squish scroll;
+    background-color: #0E0C0AC8;
+    border: 1px solid #E4D5BF22;
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 10px;
+}
+
+#RM_ListEmptyLabel {
+    horizontal-align: center;
+    margin-top: 56px;
+    font-size: 12px;
+    color: #9A9082CC;
+    text-align: center;
+}
+
+.RM_SavedRow {
+    width: 100%;
+    height: 30px;
+    flow-children: right;
+    background-color: #1E1A16E8;
+    border: 1px solid #E4D5BF1E;
+    border-radius: 6px;
+    padding: 3px 6px;
+    margin-bottom: 4px;
+}
+
+.RM_SavedRowIcon {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    border-radius: 11px;
+    margin-right: 7px;
+}
+
+.RM_SavedRowName {
+    width: fill-parent-flow(1.0);
+    vertical-align: middle;
+    font-size: 12px;
+    color: #F2E8D8;
+    text-overflow: ellipsis;
+}
+
+.RM_SavedRowRemove {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    border-radius: 6px;
+    background-color: #3A1D1DFF;
+    border: 1px solid #E0525288;
+}
+
+.RM_SavedRowRemove:hover {
+    background-color: #5C2424FF;
+    border: 1px solid #FF7070FF;
+}
+
+.RM_SectionLabel {
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #B8AD9E;
+    margin-bottom: 4px;
+}
+
+#RM_IoEntry {
+    width: 100%;
+    height: 30px;
+    background-color: #0B0908FF;
+    border: 1px solid #E6B35C55;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #F2E8D8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+#RM_IoButtonsRow {
+    width: 100%;
+    flow-children: right;
+}
+
+.RM_IoBtn {
+    width: fill-parent-flow(1.0);
+    height: 26px;
+    margin-right: 5px;
+    border-radius: 8px;
+    background-color: #2A2520FF;
+    border: 1px solid #E6B35C66;
+}
+
+.RM_IoBtn.RM_DangerBtn {
+    background-color: #361C1CFF;
+    border: 1px solid #E0525288;
+    margin-right: 0px;
+}
+
+.RM_IoBtn:hover {
+    background-color: #3F362BFF;
+    border: 1px solid #FFCE6AFF;
+}
+
+.RM_IoBtn.RM_DangerBtn:hover {
+    background-color: #522323FF;
+    border: 1px solid #FF7070FF;
+}
+
+/* Non-intrusive confirmation toast */
+#RM_Toast {
+    align: center top;
+    margin-top: 132px;
+    padding: 6px 16px;
+    border-radius: 14px;
+    background-color: #141210EE;
+    border: 1px solid #E6B35C99;
+    opacity: 0.0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+#RM_Toast.RM_ToastVisible {
+    opacity: 1.0;
+}
+
+#RM_ToastLabel {
+    font-size: 13px;
+    font-weight: semi-bold;
+    color: #F2E8D8;
+}
